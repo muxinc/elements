@@ -33,7 +33,16 @@ export function setupMediaTracks(
   customMediaEl: HTMLMediaElement,
   hls: Pick<
     Hls,
-    'audioTrack' | 'audioTracks' | 'manualLevel' | 'nextLevel' | 'levels' | 'on' | 'once' | 'off' | 'trigger'
+    | 'audioTrack'
+    | 'audioTracks'
+    | 'autoLevelEnabled'
+    | 'manualLevel'
+    | 'nextLevel'
+    | 'levels'
+    | 'on'
+    | 'once'
+    | 'off'
+    | 'trigger'
   >
 ) {
   if (!('videoTracks' in customMediaEl)) return;
