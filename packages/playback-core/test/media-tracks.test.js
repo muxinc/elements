@@ -180,6 +180,33 @@ describe('setupMediaTracks', function () {
       assert.equal(hls.manualLevel, 1);
     });
 
+    it('keeps a manual pick on the same duplicate when hls.js drops a later twin', async () => {
+      const twinB = { ...LADDER[2], url: ['https://a.example.com/540-b.m3u8'] };
+      const twinC = { ...LADDER[2], url: ['https://a.example.com/540-c.m3u8'] };
+      hls.trigger(Hls.Events.MANIFEST_PARSED, {
+        levels: [LADDER[0], LADDER[1], LADDER[2], twinB, twinC, LADDER[3]],
+        audioTracks: [],
+      });
+      await tick();
+
+      el.videoRenditions.selectedIndex = 3; // the middle 540p
+      await tick();
+      assert.equal(hls.manualLevel, 3);
+      const picked = el.videoRenditions[3];
+      const writes = hls.nextLevelWrites.length;
+
+      // hls.js removes the last 540p; the picked level keeps index 3.
+      hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: [LADDER[0], LADDER[1], LADDER[2], twinB, LADDER[3]] });
+      await tick();
+
+      const selected = el.videoRenditions[el.videoRenditions.selectedIndex];
+      assert.equal(selected, picked, 'the same rendition stays selected');
+      assert.equal(selected.id, '3');
+      assert.equal(selected.src, twinB.url[0]);
+      assert.equal(hls.manualLevel, 3);
+      assert.equal(hls.nextLevelWrites.length, writes, 'no engine write');
+    });
+
     it('selects the hls.js level by rendition id once ids and positions differ', async () => {
       hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: [LADDER[0], LADDER[2], LADDER[3]] });
       await tick();

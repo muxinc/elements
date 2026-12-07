@@ -161,20 +161,32 @@ export function setupMediaTracks(
       renditionsByKey.set(key, [...(renditionsByKey.get(key) ?? []), rendition]);
     }
 
-    // When hls.js dropped some of several levels that share a key, the attributes
-    // can't tell which ones survived. Keep the selected rendition so a manual pick
-    // isn't lost while an identical encode is still playable.
-    for (const [key, queue] of renditionsByKey) {
-      const incoming = levelKeys.filter((levelKey) => levelKey === key).length;
-      const selectedIndex = queue.findIndex((rendition) => rendition.selected);
-      if (incoming < queue.length && selectedIndex > 0) {
-        queue.unshift(...queue.splice(selectedIndex, 1));
-      }
+    // Levels that share every attribute are told apart by hls.js's own manual
+    // level, which it keeps pointing at the picked level (renumbered after a
+    // removal, -1 if the picked level was dropped). The selected rendition is
+    // reserved for that level so a manual pick stays on the same level.
+    const manualLevel = hls.manualLevel;
+    const selectedRendition = [...customMediaEl.videoRenditions].find((rendition) => rendition.selected);
+    const reserved =
+      selectedRendition &&
+      manualLevel >= 0 &&
+      levelKeys[manualLevel] ===
+        getRenditionKey(
+          selectedRendition.width,
+          selectedRendition.height,
+          selectedRendition.codec,
+          selectedRendition.bitrate
+        )
+        ? selectedRendition
+        : undefined;
+    if (reserved) {
+      const queue = renditionsByKey.get(levelKeys[manualLevel])!;
+      queue.splice(queue.indexOf(reserved), 1);
     }
 
     const current = new Set<VideoRendition>();
     for (const [index, level] of levels.entries()) {
-      const reused = renditionsByKey.get(levelKeys[index])?.shift();
+      const reused = index === manualLevel && reserved ? reserved : renditionsByKey.get(levelKeys[index])?.shift();
       const rendition =
         reused ?? videoTrack.addRendition(level.url[0], level.width, level.height, level.videoCodec, level.bitrate);
 
