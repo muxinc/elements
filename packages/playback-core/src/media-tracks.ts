@@ -149,6 +149,11 @@ export function setupMediaTracks(
     const videoTrack = currentVideoTrack;
     if (!videoTrack) return;
 
+    const levels = data.levels as MediaTracksLevel[];
+    const levelKeys = levels.map((level) =>
+      getRenditionKey(level.width, level.height, level.videoCodec, level.bitrate)
+    );
+
     // A queue per key, so levels that share every attribute each claim a rendition of their own.
     const renditionsByKey = new Map<string, VideoRendition[]>();
     for (const rendition of customMediaEl.videoRenditions) {
@@ -156,13 +161,25 @@ export function setupMediaTracks(
       renditionsByKey.set(key, [...(renditionsByKey.get(key) ?? []), rendition]);
     }
 
-    const current = new Set<VideoRendition>();
-    for (const [index, level] of (data.levels as MediaTracksLevel[]).entries()) {
-      const key = getRenditionKey(level.width, level.height, level.videoCodec, level.bitrate);
-      const rendition =
-        renditionsByKey.get(key)?.shift() ??
-        videoTrack.addRendition(level.url[0], level.width, level.height, level.videoCodec, level.bitrate);
+    // When hls.js dropped some of several levels that share a key, the attributes
+    // can't tell which ones survived. Keep the selected rendition so a manual pick
+    // isn't lost while an identical encode is still playable.
+    for (const [key, queue] of renditionsByKey) {
+      const incoming = levelKeys.filter((levelKey) => levelKey === key).length;
+      const selectedIndex = queue.findIndex((rendition) => rendition.selected);
+      if (incoming < queue.length && selectedIndex > 0) {
+        queue.unshift(...queue.splice(selectedIndex, 1));
+      }
+    }
 
+    const current = new Set<VideoRendition>();
+    for (const [index, level] of levels.entries()) {
+      const reused = renditionsByKey.get(levelKeys[index])?.shift();
+      const rendition =
+        reused ?? videoTrack.addRendition(level.url[0], level.width, level.height, level.videoCodec, level.bitrate);
+
+      // A pathway switch replaces the level's URL.
+      if (reused) rendition.src = level.url[0];
       rendition.id = `${index}`;
       current.add(rendition);
     }

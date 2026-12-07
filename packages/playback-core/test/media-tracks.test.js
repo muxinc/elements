@@ -112,6 +112,38 @@ describe('setupMediaTracks', function () {
       assert.deepEqual([...el.videoRenditions], before, 'reuses the same rendition objects');
     });
 
+    it('points reused renditions at the new pathway URLs', async () => {
+      hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: OTHER_PATHWAY });
+      await tick();
+
+      assert.deepEqual(
+        [...el.videoRenditions].map((r) => r.src),
+        OTHER_PATHWAY.map((l) => l.url[0])
+      );
+    });
+
+    it('keeps a manual pick on a duplicate encode when hls.js drops its twin', async () => {
+      // Two levels with identical encoding attributes (e.g. differing only by audio group).
+      const twin = { ...LADDER[2], url: ['https://a.example.com/540-twin.m3u8'] };
+      const levels = [LADDER[0], LADDER[1], LADDER[2], twin, LADDER[3]];
+      hls.trigger(Hls.Events.MANIFEST_PARSED, { levels, audioTracks: [] });
+      await tick();
+
+      el.videoRenditions.selectedIndex = 3; // the second 540p
+      await tick();
+      assert.equal(hls.manualLevel, 3);
+
+      // hls.js removes the first 540p and renumbers its manual level.
+      hls.manualLevel = 2;
+      hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: [LADDER[0], LADDER[1], twin, LADDER[3]] });
+      await tick();
+
+      const selected = el.videoRenditions[el.videoRenditions.selectedIndex];
+      assert.equal(selected?.height, 540, 'the 540p pick survives');
+      assert.equal(selected?.id, '2');
+      assert.equal(hls.manualLevel, 2, 'stays manual');
+    });
+
     it('keeps a manual selection across a pathway switch without touching the engine', async () => {
       el.videoRenditions.selectedIndex = 2;
       await tick();
@@ -219,6 +251,21 @@ describe('setupMediaTracks', function () {
 
       assert.deepEqual(enabledLanguages(), ['fr']);
       assert.deepEqual(hls.audioTrackWrites, [], 'does not write the default back to hls.js');
+    });
+
+    it('does not write back when hls.js switches to an earlier track', async () => {
+      for (const t of el.audioTracks) t.enabled = t.language === 'es';
+      await tick();
+      hls.audioTrackWrites.length = 0;
+
+      // hls.js updates its own track id before announcing the switch.
+      hls._audioTrack = 0;
+      hls.trigger(Hls.Events.AUDIO_TRACK_SWITCHING, { id: 0 });
+      await tick();
+
+      assert.deepEqual(enabledLanguages(), ['en']);
+      assert.deepEqual(hls.audioTrackWrites, [], 'does not restore the previous track');
+      assert.equal(hls.audioTrack, 0);
     });
 
     it('rebuilds the list when the track set changes', async () => {
