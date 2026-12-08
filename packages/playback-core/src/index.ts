@@ -1378,6 +1378,7 @@ export const loadMedia = (
     | 'audioTrack'
     | 'audioTracks'
     | 'autoLevelEnabled'
+    | 'manualLevel'
     | 'nextLevel'
     | 'levels'
     | 'currentLevel'
