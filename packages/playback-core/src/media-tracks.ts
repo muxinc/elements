@@ -183,6 +183,9 @@ export function setupMediaTracks(
       const queue = renditionsByKey.get(levelKeys[manualLevel])!;
       queue.splice(queue.indexOf(reserved), 1);
     }
+    // hls.js is back in auto (it dropped the picked level), so the pick is
+    // cleared rather than letting an identical surviving level inherit it.
+    if (selectedRendition && manualLevel < 0) selectedRendition.selected = false;
 
     const current = new Set<VideoRendition>();
     for (const [index, level] of levels.entries()) {

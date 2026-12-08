@@ -207,6 +207,29 @@ describe('setupMediaTracks', function () {
       assert.equal(hls.nextLevelWrites.length, writes, 'no engine write');
     });
 
+    it('returns to auto when hls.js drops a picked duplicate, without locking its twin', async () => {
+      const twin = { ...LADDER[2], url: ['https://a.example.com/540-twin.m3u8'] };
+      hls.trigger(Hls.Events.MANIFEST_PARSED, {
+        levels: [LADDER[0], LADDER[1], LADDER[2], twin, LADDER[3]],
+        audioTracks: [],
+      });
+      await tick();
+
+      el.videoRenditions.selectedIndex = 2; // the first 540p
+      await tick();
+      assert.equal(hls.manualLevel, 2);
+      const writes = hls.nextLevelWrites.length;
+
+      // hls.js drops the picked level and goes back to auto.
+      hls.manualLevel = -1;
+      hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: [LADDER[0], LADDER[1], twin, LADDER[3]] });
+      await tick();
+
+      assert.equal(el.videoRenditions.selectedIndex, -1, 'nothing selected');
+      assert.equal(hls.manualLevel, -1, 'stays in auto');
+      assert.equal(hls.nextLevelWrites.length, writes, 'no engine write');
+    });
+
     it('selects the hls.js level by rendition id once ids and positions differ', async () => {
       hls.trigger(Hls.Events.LEVELS_UPDATED, { levels: [LADDER[0], LADDER[2], LADDER[3]] });
       await tick();
