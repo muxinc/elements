@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.2](https://github.com/muxinc/elements/compare/@mux/mux-uploader-astro@1.6.1...@mux/mux-uploader-astro@1.6.2) (2026-12-15)
+
+
+### Miscellaneous Chores
+
+* **@mux/mux-uploader-astro:** Synchronize uploader versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mux/mux-uploader bumped from 1.6.1 to 1.6.2
+
 ## [1.6.1](https://github.com/muxinc/elements/compare/@mux/mux-uploader-astro@1.6.0...@mux/mux-uploader-astro@1.6.1) (2026-10-23)
 
 

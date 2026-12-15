@@ -40,6 +40,13 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
+## [0.36.2](https://github.com/muxinc/elements/compare/@mux/playback-core@0.36.1...@mux/playback-core@0.36.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **playback-core:** don't revert hls buffer limits set before first play ([#1387](https://github.com/muxinc/elements/issues/1387)) ([e6e640e](https://github.com/muxinc/elements/commit/e6e640e16c31f1e3632865a0f4c0c52cab1dfb02))
+
 ## [0.36.1](https://github.com/muxinc/elements/compare/@mux/playback-core@0.36.0...@mux/playback-core@0.36.1) (2026-10-23)
 
 
