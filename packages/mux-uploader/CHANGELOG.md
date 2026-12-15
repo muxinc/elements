@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.6.2](https://github.com/muxinc/elements/compare/@mux/mux-uploader@1.6.1...@mux/mux-uploader@1.6.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **mux-uploader:** remove uploader listeners when control elements disconnect ([#1366](https://github.com/muxinc/elements/issues/1366)) ([a6efe3a](https://github.com/muxinc/elements/commit/a6efe3a52576768e4ea7f34cadfb95e199e609c8))
+
 ## [1.6.1](https://github.com/muxinc/elements/compare/@mux/mux-uploader@1.6.0...@mux/mux-uploader@1.6.1) (2026-10-23)
 
 
