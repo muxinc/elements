@@ -22,24 +22,25 @@ jobs:
       id-token: write
 
     steps:
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5
         id: release
         with:
           config-file: .github/release-please/release-please-config.json
           manifest-file: .github/release-please/.release-please-manifest.json
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         # these if statements ensure that a publication only occurs when
         # a new release is created:
         if: ${{ steps.release.outputs.releases_created == 'true' }}
         with:
           fetch-depth: 0 # Fetch all history for all tags and branches
+          persist-credentials: false
       - name: read node version from the .nvmrc file
         if: ${{ steps.release.outputs.releases_created == 'true' }}
         run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
         shell: bash
         id: nvmrc
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: ${{ steps.release.outputs.releases_created == 'true' }}
         with:
           node-version: ${{steps.nvmrc.outputs.NODE_VERSION}}
@@ -58,7 +59,7 @@ jobs:
         # Retry the test command up to 6 times with a timeout of 10 minutes
       - name: Test
         if: ${{ steps.release.outputs.releases_created == 'true' }}
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3
         with:
           timeout_minutes: 10
           max_attempts: 10
@@ -82,7 +83,7 @@ jobs:
           echo "::set-output name=commit_sha::$(git log -1 --format=%H)"
       - name: Slack Notify
         if: ${{ steps.release.outputs.releases_created == 'true' }}
-        uses: rtCamp/action-slack-notify@v2.2.0
+        uses: rtCamp/action-slack-notify@12e36fc18b0689399306c2e0b3e0f2978b7f1ee7 # v2.2.0
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
           SLACK_MESSAGE: ${{ steps.deploy_message.outputs.commit_msg }}
@@ -101,12 +102,14 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: read node version from the .nvmrc file
         run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
         shell: bash
         id: nvmrc
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{steps.nvmrc.outputs.NODE_VERSION}}
           # required so npm can publish below
