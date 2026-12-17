@@ -16,12 +16,14 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: read node version from the .nvmrc file
         run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
         shell: bash
         id: nvmrc
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{steps.nvmrc.outputs.NODE_VERSION}}
           # this line is required for the setup-node action to be able to run the npm publish below.
@@ -38,12 +40,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: read node version from the .nvmrc file
         run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
         shell: bash
         id: nvmrc
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{steps.nvmrc.outputs.NODE_VERSION}}
           cache: npm
@@ -57,12 +61,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: read node version from the .nvmrc file
         run: echo ::set-output name=NODE_VERSION::$(cat .nvmrc)
         shell: bash
         id: nvmrc
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{steps.nvmrc.outputs.NODE_VERSION}}
           cache: npm
@@ -72,13 +78,13 @@ jobs:
       - name: Install playwright browsers
         run: npx playwright install --with-deps
       # Retry the test command up to 3 times with a timeout of 10 minutes
-      - uses: nick-fields/retry@v4
+      - uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4
         with:
           timeout_minutes: 10
           max_attempts: 6
           # run npm test and pass through `-- --all` to turborepo
           command: npm run test -- -- --all
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v2.1.0
+        uses: codecov/codecov-action@f32b3a3741e1053eb607407145bc9619351dc93b # v2.1.0
         with:
           verbose: true
